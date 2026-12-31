@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>THE PERIOD : DNP | 사전예매</title>
 
+  <!-- 카카오톡 · 인스타그램 공유 미리보기 -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="THE PERIOD : DNP">
   <meta property="og:description" content="2027.01.09 (토) 19:00 · 신촌 아지토 라이브홀 | 사전예매 신청">
@@ -17,16 +18,17 @@
 
   <style>
     :root {
-      --bg-navy: #0b1e34;
-      --topbar-bg: rgba(10, 26, 46, 0.92);
-      --card-bg: rgba(21, 47, 78, 0.74);
-      --card-border: rgba(155, 205, 245, 0.28);
-      --input-bg: rgba(255, 255, 255, 0.09);
-      --input-border: rgba(165, 210, 245, 0.24);
-      --cyan-label: #7ec8f8;
+      --sky-fallback: #4b82b8;
+      --topbar-bg: rgba(9, 25, 46, 0.68);
+      --card-bg: rgba(12, 31, 56, 0.78);
+      --booking-bg: rgba(10, 27, 50, 0.84);
+      --card-border: rgba(185, 224, 255, 0.34);
+      --input-bg: rgba(255, 255, 255, 0.1);
+      --input-border: rgba(180, 220, 252, 0.28);
+      --cyan-label: #8ad0ff;
       --text-main: #ffffff;
-      --text-sub: rgba(255, 255, 255, 0.8);
-      --text-muted: rgba(255, 255, 255, 0.45);
+      --text-sub: rgba(255, 255, 255, 0.84);
+      --text-muted: rgba(255, 255, 255, 0.48);
     }
 
     * {
@@ -38,32 +40,81 @@
 
     html {
       scroll-behavior: smooth;
-      background-color: var(--bg-navy);
+      background-color: var(--sky-fallback);
     }
 
     body {
       min-height: 100vh;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--text-main);
-      background-color: var(--bg-navy);
+      background-color: transparent;
       overflow-x: hidden;
     }
 
-    /* 상단 헤더 바 */
+    /* 화면 전체에 고정되는 포스터 배경 레이어 */
+    .poster-bg-fixed {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: linear-gradient(180deg, #3a6ca3 0%, #5b92c7 48%, #8bbde4 100%);
+    }
+
+    /* bg.jpg 미업로드 시 표시되는 포스터 구도 재현 풀스크린 SVG */
+    .poster-fallback-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 생성된 무자막 포스터 배경 이미지 (bg.jpg / bg.png) */
+    .bg-poster-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .bg-poster-photo.loaded {
+      opacity: 1;
+    }
+
+    /* 포스터의 밝은 하늘감을 유지하면서 흰 글씨 가독성만 잡아주는 얇은 베일 */
+    .bg-contrast-veil {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(8, 24, 46, 0.24) 0%,
+        rgba(10, 30, 56, 0.12) 32%,
+        rgba(9, 26, 48, 0.26) 65%,
+        rgba(8, 22, 42, 0.46) 100%
+      );
+    }
+
+    /* 상단 고정 헤더 바 */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 100;
       width: 100%;
-      height: 58px;
+      height: 60px;
       padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--topbar-bg);
-      border-bottom: 1px solid rgba(135, 195, 250, 0.14);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(190, 226, 255, 0.2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
 
     .topbar-inner {
@@ -79,12 +130,28 @@
       display: inline-flex;
       align-items: center;
       text-decoration: none;
+      height: 40px;
     }
 
-    .monogram-svg {
-      width: 38px;
-      height: 28px;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+    /* 업로드한 공식 dnp_logo.png (검은 배경 자동 투과 처리) */
+    .dnp-logo-img {
+      height: 36px;
+      width: auto;
+      display: none;
+      object-fit: contain;
+      mix-blend-mode: screen;
+      filter: drop-shadow(0 2px 8px rgba(5, 16, 32, 0.45));
+    }
+
+    .dnp-logo-img.ready {
+      display: block;
+    }
+
+    /* dnp_logo.png 미업로드 시 표시되는 세리프 모노그램 폴백 */
+    .dnp-logo-fallback {
+      height: 34px;
+      width: auto;
+      filter: drop-shadow(0 2px 8px rgba(5, 16, 32, 0.55));
     }
 
     .status-box {
@@ -97,103 +164,44 @@
       font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 0.04em;
-      color: #c5e8ff;
-      background: rgba(33, 102, 158, 0.34);
-      border: 1.2px solid rgba(92, 192, 242, 0.72);
+      color: #d4eeff;
+      background: rgba(24, 84, 138, 0.46);
+      border: 1.2px solid rgba(125, 206, 255, 0.78);
     }
 
     .status-box.closed {
-      color: #ffb3b3;
-      background: rgba(160, 48, 60, 0.28);
-      border-color: rgba(255, 130, 140, 0.6);
+      color: #ffc2c2;
+      background: rgba(150, 40, 52, 0.45);
+      border-color: rgba(255, 145, 155, 0.7);
     }
 
-    /* 전체 페이지 래퍼 */
+    /* 본문 레이아웃 */
     .page-shell {
       position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      padding-bottom: 64px;
+      padding: 0 18px 68px;
     }
 
-    /* 상단 하늘 + 3D 화이트 문틀 히어로 배경 */
-    .hero-backdrop {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100vw;
-      max-width: 520px;
-      height: 360px;
-      overflow: hidden;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* poster.jpg 미업로드 시에도 시안과 유사하게 보이는 입체 하늘·문틀 SVG 배경 */
-    .hero-svg-scene {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* 저장소에 poster.jpg가 있을 경우 글자 없는 하늘·문틀 영역만 크롭하여 표시 */
-    .hero-poster-photo {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 126%;
-      height: auto;
-      display: block;
-      transform: translate(-13.5%, -17%);
-      opacity: 0;
-      transition: opacity 0.35s ease;
-    }
-
-    .hero-poster-photo.loaded {
-      opacity: 1;
-    }
-
-    /* 하단 네이비 배경과 자연스럽게 섞이는 페이드 마스크 */
-    .hero-fade-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(11, 30, 52, 0.08) 0%,
-        rgba(11, 30, 52, 0.18) 38%,
-        rgba(11, 30, 52, 0.68) 72%,
-        #0b1e34 98%
-      );
-    }
-
-    /* 본문 컨텐츠 */
-    .content-wrap {
-      position: relative;
-      z-index: 1;
-      padding: 0 18px;
-    }
-
-    /* 상단 히어로 타이틀 영역 (티켓 테두리 없이 볼드 타이틀 적용) */
+    /* 상단 볼드 타이틀 영역 (티켓 테두리 없음) */
     .hero-center {
       text-align: center;
-      padding: 58px 8px 42px;
+      padding: 54px 8px 38px;
     }
 
     .hero-main-title {
       font-family: 'Montserrat', 'Pretendard', sans-serif;
-      font-size: clamp(30px, 8.4vw, 38px);
+      font-size: clamp(30px, 8.5vw, 39px);
       font-weight: 900;
       letter-spacing: 0.01em;
       line-height: 1.14;
       color: #ffffff;
       text-shadow:
-        0 2px 18px rgba(10, 32, 62, 0.68),
-        0 0 22px rgba(255, 255, 255, 0.32);
-      margin-bottom: 14px;
+        0 3px 18px rgba(7, 24, 48, 0.72),
+        0 0 24px rgba(255, 255, 255, 0.45);
+      margin-bottom: 13px;
     }
 
     .hero-date-text {
@@ -202,7 +210,7 @@
       font-weight: 800;
       letter-spacing: 0.01em;
       color: #ffffff;
-      text-shadow: 0 2px 12px rgba(8, 24, 48, 0.72);
+      text-shadow: 0 2px 14px rgba(7, 24, 48, 0.78);
       margin-bottom: 11px;
     }
 
@@ -210,16 +218,16 @@
       display: inline-block;
       padding: 5px 16px;
       border-radius: 999px;
-      background: rgba(34, 72, 115, 0.62);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(16, 44, 78, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       font-family: 'Montserrat', sans-serif;
       font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(7, 20, 38, 0.32);
+      box-shadow: 0 4px 16px rgba(6, 18, 36, 0.36);
     }
 
     /* 가로형 2단 화살표 정보 카드 */
@@ -234,7 +242,7 @@
       margin-bottom: 11px;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 10px 26px rgba(4, 12, 24, 0.34);
+      box-shadow: 0 12px 28px rgba(5, 16, 32, 0.34);
     }
 
     .label-col {
@@ -258,7 +266,7 @@
       flex: 1;
       min-width: 12px;
       height: 1px;
-      background: rgba(126, 200, 248, 0.55);
+      background: rgba(138, 208, 255, 0.6);
       position: relative;
     }
 
@@ -269,8 +277,8 @@
       top: -2.5px;
       width: 5px;
       height: 5px;
-      border-top: 1.2px solid rgba(126, 200, 248, 0.85);
-      border-right: 1.2px solid rgba(126, 200, 248, 0.85);
+      border-top: 1.2px solid rgba(138, 208, 255, 0.9);
+      border-right: 1.2px solid rgba(138, 208, 255, 0.9);
       transform: rotate(45deg);
     }
 
@@ -299,7 +307,7 @@
     .divider-bar {
       display: inline-block;
       margin: 0 6px;
-      opacity: 0.4;
+      opacity: 0.45;
     }
 
     /* 지도 및 주소 복사 미니 버튼 */
@@ -316,9 +324,9 @@
       gap: 4px;
       padding: 5px 9px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(165, 210, 245, 0.28);
-      color: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(175, 220, 255, 0.32);
+      color: rgba(255, 255, 255, 0.94);
       font-family: inherit;
       font-size: 11.5px;
       font-weight: 600;
@@ -328,26 +336,26 @@
     }
 
     .mini-pill:active {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.24);
     }
 
     .mini-icon {
       width: 12px;
       height: 12px;
       flex-shrink: 0;
-      opacity: 0.88;
+      opacity: 0.9;
     }
 
     /* BOOKING 카드 */
     .booking-card {
-      background: rgba(18, 42, 70, 0.82);
+      background: var(--booking-bg);
       border: 1px solid var(--card-border);
       border-radius: 14px;
       padding: 20px 18px 22px;
       margin-top: 14px;
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 16px 36px rgba(4, 12, 24, 0.45);
+      box-shadow: 0 18px 40px rgba(5, 14, 28, 0.44);
     }
 
     .booking-heading {
@@ -392,10 +400,10 @@
 
     .field-input:focus {
       border-color: var(--cyan-label);
-      background: rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.15);
     }
 
-    /* 매수 선택 버튼 (선택 시 시안의 아이스블루 글로우 적용) */
+    /* 매수 선택 버튼 */
     .qty-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -407,7 +415,7 @@
       border-radius: 8px;
       border: 1px solid var(--input-border);
       background: var(--input-bg);
-      color: rgba(255, 255, 255, 0.88);
+      color: rgba(255, 255, 255, 0.9);
       font-family: inherit;
       font-size: 13.5px;
       font-weight: 600;
@@ -421,8 +429,8 @@
       border-color: #ffffff;
       font-weight: 800;
       box-shadow:
-        0 0 14px rgba(135, 215, 255, 0.65),
-        0 2px 6px rgba(0, 0, 0, 0.2);
+        0 0 14px rgba(135, 215, 255, 0.68),
+        0 2px 6px rgba(0, 0, 0, 0.22);
     }
 
     .qty-btn:disabled {
@@ -430,7 +438,7 @@
       cursor: not-allowed;
     }
 
-    /* 하단 계좌 & 금액 영역 (시안과 동일한 인라인 레이아웃) */
+    /* 계좌 & 금액 영역 */
     .payment-inline {
       margin: 18px 0 16px;
       padding-top: 2px;
@@ -439,7 +447,7 @@
     .account-line {
       font-size: 13px;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.9);
+      color: rgba(255, 255, 255, 0.92);
       line-height: 1.45;
       margin-bottom: 6px;
       word-break: keep-all;
@@ -455,7 +463,7 @@
     .amount-line {
       font-size: 13.5px;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.92);
+      color: rgba(255, 255, 255, 0.94);
     }
 
     .amount-strong {
@@ -470,14 +478,13 @@
       margin-bottom: 13px;
       padding: 10px 12px;
       border-radius: 7px;
-      background: rgba(210, 48, 64, 0.38);
-      border: 1px solid rgba(255, 130, 145, 0.55);
+      background: rgba(210, 48, 64, 0.42);
+      border: 1px solid rgba(255, 135, 150, 0.6);
       font-size: 12.5px;
       font-weight: 600;
       line-height: 1.4;
     }
 
-    /* 하단 메인 신청 버튼 (글로우 적용) */
     .submit-cta {
       width: 100%;
       padding: 14px;
@@ -491,7 +498,7 @@
       letter-spacing: -0.01em;
       cursor: pointer;
       box-shadow:
-        0 0 20px rgba(130, 210, 255, 0.52),
+        0 0 20px rgba(135, 215, 255, 0.55),
         0 4px 12px rgba(0, 0, 0, 0.25);
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
@@ -519,7 +526,7 @@
       align-items: center;
       justify-content: center;
       font-size: 20px;
-      background: rgba(126, 200, 248, 0.16);
+      background: rgba(138, 208, 255, 0.18);
       border: 1px solid var(--cyan-label);
       color: var(--cyan-label);
       margin-bottom: 10px;
@@ -543,8 +550,8 @@
     }
 
     .receipt-list {
-      background: rgba(8, 20, 37, 0.5);
-      border: 1px solid rgba(155, 205, 245, 0.2);
+      background: rgba(7, 18, 34, 0.52);
+      border: 1px solid rgba(170, 218, 255, 0.22);
       border-radius: 10px;
       padding: 13px 15px;
       margin-bottom: 14px;
@@ -576,7 +583,7 @@
       transform: translateX(-50%) translateY(16px);
       background: rgba(9, 24, 44, 0.96);
       color: #ffffff;
-      border: 1px solid rgba(140, 205, 255, 0.38);
+      border: 1px solid rgba(155, 214, 255, 0.42);
       padding: 9px 16px;
       border-radius: 8px;
       font-size: 12.5px;
@@ -594,7 +601,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* 소형 기기 대응 */
     @media (max-width: 374px) {
       .label-col {
         flex: 0 0 112px;
@@ -610,14 +616,131 @@
 </head>
 <body>
 
+  <!-- 풀스크린 포스터 배경 레이어 -->
+  <div class="poster-bg-fixed" aria-hidden="true">
+    <!-- bg.jpg 미업로드 시에도 포스터 감성을 재현하는 풀스크린 하늘·문틀·실루엣·전선 SVG -->
+    <svg class="poster-fallback-svg" viewBox="0 0 540 960" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="posterSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3a6ba2"/>
+          <stop offset="42%" stop-color="#5890c6"/>
+          <stop offset="76%" stop-color="#7eb3df"/>
+          <stop offset="100%" stop-color="#a2cce9"/>
+        </linearGradient>
+        <radialGradient id="centerSun" cx="50%" cy="49%" r="42%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+          <stop offset="14%" stop-color="#eef8ff" stop-opacity="0.65"/>
+          <stop offset="38%" stop-color="#b6deff" stop-opacity="0.25"/>
+          <stop offset="100%" stop-color="#5890c6" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="softCloud" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="22"/>
+        </filter>
+        <filter id="whiteGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- 하늘 & 중앙 태양광 -->
+      <rect width="540" height="960" fill="url(#posterSky)"/>
+      <rect width="540" height="960" fill="url(#centerSun)"/>
+
+      <!-- 상단 구름 & 비행운 -->
+      <g filter="url(#softCloud)" fill="#ffffff" opacity="0.58">
+        <ellipse cx="95" cy="140" rx="135" ry="65"/>
+        <ellipse cx="195" cy="90" rx="110" ry="48"/>
+        <ellipse cx="60" cy="255" rx="95" ry="45" opacity="0.7"/>
+        <ellipse cx="310" cy="935" rx="120" ry="26" opacity="0.55"/>
+      </g>
+      <line x1="340" y1="320" x2="540" y2="415" stroke="#ffffff" stroke-width="2.5" opacity="0.22" filter="url(#softCloud)"/>
+
+      <!-- 수직 와이어 & 원형 궤적 -->
+      <g stroke="#1b3552" stroke-opacity="0.38" fill="none">
+        <line x1="298" y1="0" x2="292" y2="660" stroke-width="1.2"/>
+        <line x1="120" y1="0" x2="275" y2="670" stroke-width="0.9"/>
+        <path d="M295,525 C430,520 468,695 375,785 C295,860 190,820 155,740" stroke-width="1.1"/>
+      </g>
+
+      <!-- 중앙 태양 속 빛나는 낙하 실루엣 -->
+      <g filter="url(#whiteGlow)" fill="#ffffff">
+        <path d="M262,482 C268,476 274,475 279,465 L286,450 L292,453 L285,471 C290,476 297,479 308,476 L318,473 L320,479 L305,485 C295,489 283,493 268,494 C256,495 247,491 241,485 L234,479 L238,474 L249,480 C254,483 258,484 262,482 Z"/>
+        <circle cx="243" cy="472" r="4.5"/>
+        <path d="M254,480 L259,462 L265,464 L261,482 Z"/>
+      </g>
+      <path d="M294,492 C352,495 395,532 412,580" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.65" fill="none"/>
+
+      <!-- 원형 소용돌이 형태로 떠 있는 3D 화이트 문틀 & 문짝 오브제 -->
+      <!-- 상단 & 외곽 대형 문틀 -->
+      <g>
+        <polygon points="-15,85 68,5 82,18 -5,102" fill="#d7e4f0"/>
+        <polygon points="325,-12 375,-12 355,68 308,54" fill="#eef5fb" stroke="#9ab2c9" stroke-width="2"/>
+        <polygon points="422,-10 492,6 436,102 374,82" fill="#e5eff8" stroke="#8ea8c2" stroke-width="2.5"/>
+        <!-- 우상단 입체 오픈 도어 프레임 -->
+        <polygon points="282,165 368,142 374,292 292,316" fill="none" stroke="#eef5fc" stroke-width="11"/>
+        <polygon points="286,169 364,147 369,287 296,310" fill="none" stroke="#88a3be" stroke-width="3"/>
+        <polygon points="356,160 412,208 386,328 348,290" fill="#7c96b0" stroke="#dce8f4" stroke-width="2.5"/>
+        <polygon points="452,72 545,98 475,274 398,242" fill="#9fb6cc" stroke="#e8f1fa" stroke-width="3"/>
+        <!-- 좌상단 대형 프레임 & 문짝 -->
+        <polygon points="112,222 194,246 202,385 134,358" fill="none" stroke="#e8f1fa" stroke-width="10"/>
+        <polygon points="116,227 190,249 197,379 137,354" fill="none" stroke="#87a2bd" stroke-width="3"/>
+        <polygon points="32,334 94,312 138,402 74,414" fill="#dce8f3" stroke="#f6faff" stroke-width="3"/>
+        <polygon points="94,312 112,320 152,404 138,402" fill="#8ca6c0"/>
+      </g>
+
+      <!-- 중단 & 내측 나선형 문틀 링 -->
+      <g opacity="0.92">
+        <polygon points="205,338 228,338 230,394 207,394" fill="none" stroke="#f2f7fd" stroke-width="4.5"/>
+        <polygon points="272,348 292,360 274,405 254,394" fill="none" stroke="#f2f7fd" stroke-width="4.5"/>
+        <polygon points="322,374 348,384 330,428 304,418" fill="#e6f0f9" stroke="#aac0d6" stroke-width="2"/>
+        <polygon points="368,412 398,426 372,474 342,460" fill="#e8f2fb" stroke="#9db5cd" stroke-width="2"/>
+        <polygon points="398,458 430,482 394,516 364,492" fill="none" stroke="#dce8f4" stroke-width="4.5"/>
+        <polygon points="382,536 432,526 442,562 390,568" fill="none" stroke="#e8f1fa" stroke-width="4.5"/>
+        <!-- 하단 소용돌이 조각들 -->
+        <polygon points="188,546 204,544 208,588 192,590" fill="none" stroke="#eef5fc" stroke-width="3.8"/>
+        <polygon points="226,538 244,536 247,576 229,578" fill="none" stroke="#eef5fc" stroke-width="3.8"/>
+        <polygon points="272,542 290,548 276,584 258,578" fill="none" stroke="#eef5fc" stroke-width="3.5"/>
+        <polygon points="304,562 322,560 326,598 308,600" fill="none" stroke="#eef5fc" stroke-width="3.5"/>
+        <polygon points="156,568 180,556 196,604 174,616" fill="none" stroke="#e4eef8" stroke-width="4"/>
+        <polygon points="140,608 182,636 164,668 122,638" fill="#d9e6f2" stroke="#f5f9fd" stroke-width="2"/>
+        <polygon points="188,666 254,658 244,698 180,692" fill="#eef6fd" stroke="#9fb7cf" stroke-width="2"/>
+        <polygon points="344,614 402,598 412,648 358,660" fill="#a8bed4" stroke="#e8f2fb" stroke-width="2.5"/>
+        <polygon points="226,776 256,776 244,812 214,810" fill="#4f6b88" stroke="#dce8f4" stroke-width="2"/>
+        <polygon points="250,820 268,824 262,856 244,852" fill="#dce8f3"/>
+        <polygon points="280,818 296,816 302,848 286,850" fill="#dce8f3"/>
+      </g>
+
+      <!-- 하단 대각선 전선 & 메탈 케이블 -->
+      <g fill="none">
+        <line x1="0" y1="415" x2="265" y2="852" stroke="#182c42" stroke-width="1.6" opacity="0.72"/>
+        <line x1="0" y1="452" x2="258" y2="852" stroke="#182c42" stroke-width="1.2" opacity="0.65"/>
+        <line x1="0" y1="538" x2="245" y2="850" stroke="#182c42" stroke-width="1.1" opacity="0.55"/>
+        <!-- 전경 두꺼운 메탈 와이어 -->
+        <path d="M-10,846 Q265,755 550,624" stroke="#395879" stroke-width="9" opacity="0.88"/>
+        <path d="M-10,844 Q265,753 550,622" stroke="#eef7ff" stroke-width="2.5" opacity="0.85"/>
+      </g>
+    </svg>
+
+    <!-- 저장소에 bg.jpg (또는 bg.png) 업로드 시 포스터 무자막 배경으로 즉시 전환 -->
+    <img id="bgPosterImg" class="bg-poster-photo" alt="">
+    <div class="bg-contrast-veil"></div>
+  </div>
+
   <!-- 상단 고정 바 -->
   <header class="topbar">
     <div class="topbar-inner">
       <a href="#" class="monogram-link" aria-label="DNP">
-        <!-- 포스터·시안 스타일의 DNP 모노그램 엠블럼 -->
-        <svg class="monogram-svg" viewBox="0 0 76 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M26 11C15.5 11 9 17.5 9 25.5C9 33.2 15.2 38.5 24.5 38.5C28.5 38.5 31.8 37.2 34 35M25 8V45M25 14L47 39V9M47 13C56.5 11.5 65 15.8 65 23.2C65 30.2 57.5 34 47 32.5"
-                stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- 공식 dnp_logo.png 로드 -->
+        <img id="dnpLogoImg" class="dnp-logo-img" alt="DNP">
+        <!-- dnp_logo.png 미업로드 시 보이는 세리프 모노그램 폴백 -->
+        <svg id="dnpLogoFallback" class="dnp-logo-fallback" viewBox="0 0 120 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M48 25H28C13 25 5 35 5 47C5 59 15 68 33 68C53 68 66 56 66 38C66 23 58 13 46 11" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M45 25V58M37 25H53" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+          <path d="M35 92C27 89 24 80 26 71C28 63 36 58 45 60L75 91V53M45 60V98L39 92" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M84 25V85L75 94M78 25H90M65 55C63 43 74 35 91 35C106 35 115 42 115 51C115 60 105 66 89 66" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </a>
       <span id="topStatus" class="status-box">PRE-ORDER OPEN</span>
@@ -625,76 +748,7 @@
   </header>
 
   <div class="page-shell">
-    <!-- 상단 하늘 & 입체 화이트 문틀 배경 -->
-    <div class="hero-backdrop" aria-hidden="true">
-      <!-- 기본 내장 입체 하늘·구름·3D 문틀 그래픽 -->
-      <svg class="hero-svg-scene" viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#4e83b8"/>
-            <stop offset="45%" stop-color="#6fa5d8"/>
-            <stop offset="80%" stop-color="#3a6b9c"/>
-            <stop offset="100%" stop-color="#0b1e34"/>
-          </linearGradient>
-          <radialGradient id="sunGlow" cx="50%" cy="44%" r="45%">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
-            <stop offset="35%" stop-color="#cde8ff" stop-opacity="0.32"/>
-            <stop offset="100%" stop-color="#6fa5d8" stop-opacity="0"/>
-          </radialGradient>
-          <filter id="cloudSoft" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="16"/>
-          </filter>
-        </defs>
-
-        <rect width="480" height="360" fill="url(#skyGrad)"/>
-        <rect width="480" height="360" fill="url(#sunGlow)"/>
-
-        <!-- 구름 레이어 -->
-        <g filter="url(#cloudSoft)" opacity="0.62" fill="#ffffff">
-          <ellipse cx="75" cy="95" rx="95" ry="42"/>
-          <ellipse cx="150" cy="70" rx="70" ry="30"/>
-          <ellipse cx="395" cy="115" rx="85" ry="36"/>
-          <ellipse cx="240" cy="165" rx="65" ry="24" opacity="0.5"/>
-        </g>
-
-        <!-- 좌측 상단 입체 화이트 문틀 -->
-        <g opacity="0.9">
-          <polygon points="-12,48 36,42 32,126 -16,132" fill="none" stroke="#e9f2fb" stroke-width="7"/>
-          <polygon points="-8,52 32,47 28,122 -12,127" fill="none" stroke="#9ab4ce" stroke-width="2"/>
-        </g>
-
-        <!-- 좌측 중단 열린 3D 화이트 도어 프레임 -->
-        <g>
-          <polygon points="84,116 146,104 166,226 102,238" fill="none" stroke="#f4f8fc" stroke-width="9"/>
-          <polygon points="88,120 142,109 161,221 106,232" fill="none" stroke="#8da9c4" stroke-width="3"/>
-          <!-- 좌측 하단 열린 문짝 -->
-          <polygon points="22,226 78,205 104,274 46,294" fill="#d9e6f2" stroke="#f5f9fd" stroke-width="3"/>
-          <polygon points="78,205 92,212 116,278 104,274" fill="#90aac4"/>
-        </g>
-
-        <!-- 우측 상단 대형 3D 더블 화이트 도어 & 프레임 -->
-        <g>
-          <polygon points="274,10 366,-8 386,118 292,138" fill="none" stroke="#f5f9fd" stroke-width="11"/>
-          <polygon points="280,15 360,-1 379,112 297,131" fill="none" stroke="#8ba7c2" stroke-width="3.5"/>
-          <!-- 열린 입체 문짝 패널 -->
-          <polygon points="358,2 436,-18 446,112 372,130" fill="#c7d8e8" stroke="#eef5fc" stroke-width="4"/>
-          <polygon points="418,52 496,24 472,158 396,184" fill="#aebfd1" stroke="#e4eef8" stroke-width="4"/>
-        </g>
-
-        <!-- 중앙 하단 원근 문틀 오브제들 -->
-        <g opacity="0.72">
-          <polygon points="180,224 202,222 205,270 183,272" fill="none" stroke="#eef5fc" stroke-width="4.5"/>
-          <polygon points="236,226 258,232 250,274 228,268" fill="none" stroke="#eef5fc" stroke-width="4.5"/>
-          <polygon points="292,248 318,256 306,296 280,288" fill="#cbdbe9" stroke="#eef5fc" stroke-width="3"/>
-        </g>
-      </svg>
-
-      <!-- 저장소에 poster.jpg가 있으면 실제 포스터 하늘·문틀 배경으로 자동 오버레이 -->
-      <img id="heroPosterImg" class="hero-poster-photo" alt="">
-      <div class="hero-fade-overlay"></div>
-    </div>
-
-    <main class="content-wrap">
+    <main>
       <!-- 상단 타이틀 영역 -->
       <section class="hero-center">
         <h1 class="hero-main-title">THE PERIOD : DNP</h1>
@@ -849,22 +903,84 @@
     let selectedQty = 1;
     let currentRemaining = 100;
 
-    // 저장소에 poster.jpg(또는 poster.png)가 있으면 상단 하늘 배경에 자동 적용
-    (function loadHeroPoster() {
-      const img = document.getElementById('heroPosterImg');
-      if (!img) return;
-      const files = ['./poster.jpg', './poster.jpeg', './poster.png'];
+    // 1) 공식 DNP 로고(dnp_logo.png) 로드 및 검은색 배경 자동 투명화
+    (function initDnpLogo() {
+      const logoImg = document.getElementById('dnpLogoImg');
+      const fallbackSvg = document.getElementById('dnpLogoFallback');
+      if (!logoImg) return;
+
+      const logoCandidates = ['./dnp_logo.png', './DNP_logo.png', './logo.png'];
       let idx = 0;
-      img.onload = function () {
-        img.classList.add('loaded');
-      };
-      img.onerror = function () {
-        idx += 1;
-        if (idx < files.length) {
-          img.src = files[idx];
+
+      logoImg.onload = function () {
+        if (fallbackSvg) fallbackSvg.style.display = 'none';
+        logoImg.classList.add('ready');
+
+        if (logoImg.dataset.processed === '1') return;
+        try {
+          const w = logoImg.naturalWidth;
+          const h = logoImg.naturalHeight;
+          if (!w || !h) return;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(logoImg, 0, 0);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+
+          // 모서리가 불투명한 검은색 배경일 경우 밝기를 알파(투명도)로 변환
+          if (d[3] > 200 && d[0] < 40 && d[1] < 40 && d[2] < 40) {
+            for (let i = 0; i < d.length; i += 4) {
+              const lum = Math.max(d[i], d[i + 1], d[i + 2]);
+              d[i] = 255;
+              d[i + 1] = 255;
+              d[i + 2] = 255;
+              d[i + 3] = lum < 12 ? 0 : lum;
+            }
+            ctx.putImageData(imgData, 0, 0);
+            logoImg.dataset.processed = '1';
+            logoImg.style.mixBlendMode = 'normal';
+            logoImg.src = canvas.toDataURL('image/png');
+          } else if (d[3] < 20) {
+            // 이미 투명 PNG인 경우
+            logoImg.dataset.processed = '1';
+            logoImg.style.mixBlendMode = 'normal';
+          }
+        } catch (e) {
+          // 로컬 파일(file://) 열람 시 CSS mix-blend-mode: screen 으로 검은 배경 자동 제거 유지
         }
       };
-      img.src = files[0];
+
+      logoImg.onerror = function () {
+        idx += 1;
+        if (idx < logoCandidates.length) {
+          logoImg.src = logoCandidates[idx];
+        }
+      };
+
+      logoImg.src = logoCandidates[0];
+    })();
+
+    // 2) 무자막 포스터 배경 이미지(bg.jpg / bg.png) 자동 감지 로드
+    (function initPosterBackground() {
+      const bgImg = document.getElementById('bgPosterImg');
+      if (!bgImg) return;
+      const bgCandidates = ['./bg.jpg', './bg.png', './bg.jpeg', './bg.webp', './poster_bg.jpg'];
+      let idx = 0;
+
+      bgImg.onload = function () {
+        bgImg.classList.add('loaded');
+      };
+      bgImg.onerror = function () {
+        idx += 1;
+        if (idx < bgCandidates.length) {
+          bgImg.src = bgCandidates[idx];
+        }
+      };
+      bgImg.src = bgCandidates[0];
     })();
 
     // 모바일 네이버 지도 검색 링크 최적화
