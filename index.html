@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>THE PERIOD : DNP | 사전예매</title>
+
+  <!-- 카카오톡 · 인스타그램 링크 공유 미리보기 (저장소에 poster.jpg 업로드 시 썸네일 자동 적용) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="THE PERIOD : DNP">
+  <meta property="og:description" content="2027.01.09 (토) 19:00 · 신촌 아지토 라이브홀 | 사전예매 신청">
+  <meta property="og:image" content="./poster.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+
+  <style>
+    :root {
+      --bg-deep: #071324;
+      --card-top: rgba(58, 118, 182, 0.58);
+      --card-bottom: rgba(15, 40, 74, 0.84);
+      --tag-bg: #07111f;
+      --text-main: #ffffff;
+      --text-sub: rgba(255, 255, 255, 0.78);
+      --text-muted: rgba(255, 255, 255, 0.52);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-deep);
+    }
+
+    /* iOS/안드로이드 인앱 브라우저 스크롤 버벅임 방지용 고정 배경 레이어 */
+    .bg-fixed {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(110, 178, 240, 0.48) 0%, rgba(32, 82, 138, 0.36) 38%, rgba(7, 19, 36, 0.96) 78%),
+        linear-gradient(180deg, #0b1d36 0%, #102a4c 48%, #06101e 100%);
+    }
+
+    .page-wrap {
+      width: 100%;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 상단 슬림 헤더 바 */
+    .topbar {
+      width: 100%;
+      height: 54px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(7, 19, 36, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand-logo {
+      font-family: 'Montserrat', sans-serif;
+      font-style: italic;
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .topbar-status {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-sub);
+      text-transform: uppercase;
+    }
+
+    .stage {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 26px 22px 84px;
+      position: relative;
+    }
+
+    /* 티켓 뒤편 대형 타이포그래피 */
+    .ticket-hero {
+      position: relative;
+      padding-top: 44px;
+      margin-bottom: 44px;
+    }
+
+    .backdrop-word {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(92px, 27vw, 134px);
+      line-height: 0.86;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.96;
+    }
+
+    /* 반투명 티켓 카드 */
+    .ticket-card {
+      position: relative;
+      z-index: 2;
+      max-width: 370px;
+      margin: 0 auto;
+      padding: 34px 26px 28px;
+      border-radius: 14px;
+      background: linear-gradient(165deg, var(--card-top) 0%, var(--card-bottom) 62%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-top-color: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 26px 60px rgba(3, 10, 22, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transform: rotate(-2deg);
+    }
+
+    .ticket-head {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .ticket-eyebrow {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 6px;
+    }
+
+    .ticket-title-row {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ticket-main-title {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(38px, 10.5vw, 48px);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .ticket-sub-badge {
+      display: inline-block;
+      background: var(--tag-bg);
+      color: #7cc0ff;
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(18px, 5vw, 22px);
+      line-height: 1;
+      padding: 5px 9px 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .ticket-section {
+      margin-bottom: 22px;
+    }
+
+    .black-tag {
+      display: inline-block;
+      background: var(--tag-bg);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 5px 11px;
+      margin-bottom: 9px;
+      text-transform: uppercase;
+    }
+
+    .info-big {
+      font-family: 'Montserrat', 'Pretendard', sans-serif;
+      font-size: clamp(21px, 5.8vw, 25px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      color: #ffffff;
+    }
+
+    .info-small {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .price-line {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .price-divider {
+      margin: 0 7px;
+      opacity: 0.45;
+      font-weight: 400;
+    }
+
+    .mini-map-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .mini-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(7, 17, 31, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 4px;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease;
+    }
+
+    .mini-link:active {
+      background: rgba(7, 17, 31, 0.8);
+    }
+
+    .ticket-cta-wrap {
+      margin-top: 26px;
+      text-align: center;
+    }
+
+    .ticket-cta-btn {
+      display: inline-block;
+      min-width: 124px;
+      padding: 10px 20px;
+      background: var(--tag-bg);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .ticket-cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ticket-cta-btn.closed {
+      opacity: 0.72;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* 하단 예매 입력 섹션 (#booking) */
+    .booking-section {
+      max-width: 370px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      border-radius: 14px;
+      background: rgba(8, 21, 40, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 20px 48px rgba(3, 10, 22, 0.5);
+      scroll-margin-top: 70px;
+    }
+
+    .booking-header {
+      margin-bottom: 20px;
+    }
+
+    .booking-title {
+      font-family: 'Montserrat', 'Pretendard', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      margin-top: 6px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-sub);
+      margin-bottom: 7px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 12px 13px;
+      font-size: 16px;
+      font-family: inherit;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .field-input::placeholder {
+      color: rgba(255, 255, 255, 0.36);
+      font-weight: 400;
+    }
+
+    .field-input:focus {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .qty-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .qty-chip {
+      padding: 11px 0;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .qty-chip.active {
+      background: #ffffff;
+      color: #071324;
+      border-color: #ffffff;
+    }
+
+    .qty-chip:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .pay-panel {
+      margin: 20px 0 18px;
+      padding: 14px 15px;
+      background: rgba(4, 11, 22, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+    }
+
+    .pay-amount-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 11px;
+      margin-bottom: 11px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .pay-amount-label {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .pay-amount-val {
+      font-family: 'Montserrat', 'Pretendard', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .bank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bank-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 2px;
+    }
+
+    .bank-num {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .copy-chip {
+      flex-shrink: 0;
+      padding: 7px 11px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 5px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pay-note {
+      margin-top: 9px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .error-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: rgba(210, 48, 64, 0.38);
+      border: 1px solid rgba(255, 130, 145, 0.52);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #071324;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.985);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .complete-view {
+      display: none;
+    }
+
+    .complete-head {
+      margin-bottom: 16px;
+    }
+
+    .complete-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .receipt-box {
+      padding: 14px 15px;
+      background: rgba(4, 11, 22, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .receipt-row span:first-child {
+      color: var(--text-sub);
+    }
+
+    .receipt-row span:last-child {
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #07111f;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-fixed" aria-hidden="true"></div>
+
+  <div class="page-wrap">
+    <nav class="topbar">
+      <a href="#" class="brand-logo">DNP</a>
+      <span id="topStatus" class="topbar-status">PRE-ORDER OPEN</span>
+    </nav>
+
+    <main class="stage">
+      <!-- 상단 티켓 카드 -->
+      <section class="ticket-hero">
+        <div class="backdrop-word" aria-hidden="true">PERIOD</div>
+
+        <article class="ticket-card">
+          <div class="ticket-head">
+            <div class="ticket-eyebrow">2027 DNP SHOWCASE</div>
+            <div class="ticket-title-row">
+              <span class="ticket-main-title">THE PERIOD</span>
+              <span class="ticket-sub-badge">DNP</span>
+            </div>
+          </div>
+
+          <div class="ticket-section">
+            <span class="black-tag">DATE / TIME</span>
+            <div class="info-big">09 JANUARY 2027</div>
+            <div class="info-small">SAT · 19:00 &nbsp;|&nbsp; 입장 시작 18:30</div>
+          </div>
+
+          <div class="ticket-section">
+            <span class="black-tag">VENUE</span>
+            <div class="info-big">AZITO LIVE HALL</div>
+            <div class="info-small">아지토 라이브홀 · 서울특별시 서대문구 신촌역로 13 지하 1층</div>
+            <div class="mini-map-links">
+              <a id="naverMapLink" class="mini-link" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%84%9C%EB%8C%80%EB%AC%B8%EA%B5%AC%20%EC%8B%A0%EC%B4%8C%EC%97%AD%EB%A1%9C%2013" target="_blank" rel="noopener noreferrer">네이버 지도 ↗</a>
+              <a class="mini-link" href="https://map.kakao.com/link/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%84%9C%EB%8C%80%EB%AC%B8%EA%B5%AC%20%EC%8B%A0%EC%B4%8C%EC%97%AD%EB%A1%9C%2013" target="_blank" rel="noopener noreferrer">카카오맵 ↗</a>
+              <button type="button" class="mini-link" onclick="copyText('서울특별시 서대문구 신촌역로 13 지하 1층', '주소가 복사되었습니다.')">주소 복사</button>
+            </div>
+          </div>
+
+          <div class="ticket-section" style="margin-bottom:0;">
+            <span class="black-tag">TICKET PRICE</span>
+            <div class="price-line">
+              사전예매 5,000원<span class="price-divider">|</span>현장예매 7,000원
+            </div>
+            <div class="info-small" style="font-size:12px;margin-top:5px;">
+              사전예매 마감 : 2027.01.08 (금) 23:59
+            </div>
+          </div>
+
+          <div class="ticket-cta-wrap">
+            <a id="ticketCtaBtn" href="#booking" class="ticket-cta-btn" onclick="scrollToBooking(event)">사전예매 하기</a>
+          </div>
+        </article>
+      </section>
+
+      <!-- 하단 예매 영역 (#booking) -->
+      <section id="booking" class="booking-section">
+        <div id="formView">
+          <div class="booking-header">
+            <span class="black-tag" style="margin-bottom:0;">BOOKING</span>
+            <h2 class="booking-title">사전예매 신청</h2>
+          </div>
+
+          <form id="reserveForm" onsubmit="handleSubmit(event)">
+            <div class="field">
+              <label class="field-label" for="userName">이름</label>
+              <input id="userName" class="field-input" type="text" placeholder="입금자명과 동일하게 입력" maxlength="20" required>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="userPhone">전화번호</label>
+              <input id="userPhone" class="field-input" type="tel" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" required>
+            </div>
+
+            <div class="field">
+              <label class="field-label">예매 매수 (최대 5매)</label>
+              <div class="qty-row">
+                <button type="button" class="qty-chip active" data-qty="1" onclick="selectQty(1)">1매</button>
+                <button type="button" class="qty-chip" data-qty="2" onclick="selectQty(2)">2매</button>
+                <button type="button" class="qty-chip" data-qty="3" onclick="selectQty(3)">3매</button>
+                <button type="button" class="qty-chip" data-qty="4" onclick="selectQty(4)">4매</button>
+                <button type="button" class="qty-chip" data-qty="5" onclick="selectQty(5)">5매</button>
+              </div>
+            </div>
+
+            <div class="pay-panel">
+              <div class="pay-amount-row">
+                <span class="pay-amount-label">입금 금액</span>
+                <span id="totalPriceDisplay" class="pay-amount-val">5,000원</span>
+              </div>
+              <div class="bank-row">
+                <div>
+                  <div class="bank-meta">우리은행 · 예금주 김민석</div>
+                  <div class="bank-num">1002-764-229031</div>
+                </div>
+                <button type="button" class="copy-chip" onclick="copyText('1002-764-229031', '계좌번호가 복사되었습니다.')">계좌 복사</button>
+              </div>
+              <p class="pay-note">* 신청 후 위 계좌로 입금해 주시면 확인 후 예매가 확정됩니다.</p>
+            </div>
+
+            <div id="errorBox" class="error-banner"></div>
+
+            <button id="submitBtn" type="submit" class="submit-btn">예매하기</button>
+          </form>
+        </div>
+
+        <!-- 예매 완료 화면 -->
+        <div id="completeView" class="complete-view">
+          <div class="complete-head">
+            <span class="black-tag" style="margin-bottom:0;">COMPLETED</span>
+            <h2 class="booking-title">예매 신청이 접수되었습니다</h2>
+            <p class="complete-sub">아래 계좌로 입금해 주시면 확인 후 최종 확정됩니다.</p>
+          </div>
+
+          <div class="receipt-box">
+            <div class="receipt-row"><span>예매번호</span><span id="resCode">-</span></div>
+            <div class="receipt-row"><span>이름</span><span id="resName">-</span></div>
+            <div class="receipt-row"><span>전화번호</span><span id="resPhone">-</span></div>
+            <div class="receipt-row"><span>예매 매수</span><span id="resCount">-</span></div>
+            <div class="receipt-row"><span>입금 금액</span><span id="resAmount">-</span></div>
+          </div>
+
+          <div class="pay-panel" style="margin:0;">
+            <div class="bank-row">
+              <div>
+                <div class="bank-meta">우리은행 · 예금주 김민석</div>
+                <div class="bank-num">1002-764-229031</div>
+              </div>
+              <button type="button" class="copy-chip" onclick="copyText('1002-764-229031', '계좌번호가 복사되었습니다.')">계좌 복사</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">복사되었습니다.</div>
+
+  <script>
+    // 1단계에서 배포한 구글 앱스 스크립트 웹 앱 URL(.../exec)을 아래 따옴표 안에 넣어 주세요.
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzYIa1cFHoD76FVFh0r3mjNWZTn75AaXbbKBpU9SBUjVxUKOrNgFsfWz2w45f-eZyCtVw/exec';
+
+    let PRE_PRICE = 5000;
+    const DEADLINE_MS = new Date('2027-01-08T23:59:59+09:00').getTime();
+    let selectedQty = 1;
+    let currentRemaining = 100;
+
+    (function setupMobileMapLink() {
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        const naverEl = document.getElementById('naverMapLink');
+        if (naverEl) {
+          naverEl.href = 'https://m.map.naver.com/search2/search.naver?query=' +
+            encodeURIComponent('서울특별시 서대문구 신촌역로 13');
+        }
+      }
+    })();
+
+    function scrollToBooking(e) {
+      const bookingEl = document.getElementById('booking');
+      if (!bookingEl || bookingEl.style.display === 'none') {
+        e.preventDefault();
+        return;
+      }
+      e.preventDefault();
+      bookingEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    document.getElementById('userPhone').addEventListener('input', function (e) {
+      const nums = e.target.value.replace(/[^0-9]/g, '').slice(0, 11);
+      let formatted = nums;
+      if (nums.length > 3 && nums.length <= 7) {
+        formatted = nums.slice(0, 3) + '-' + nums.slice(3);
+      } else if (nums.length > 7) {
+        formatted = nums.slice(0, 3) + '-' + nums.slice(3, 7) + '-' + nums.slice(7);
+      }
+      e.target.value = formatted;
+    });
+
+    function selectQty(qty) {
+      if (qty > currentRemaining) return;
+      selectedQty = qty;
+      document.querySelectorAll('.qty-chip').forEach(function (chip) {
+        const q = parseInt(chip.getAttribute('data-qty'), 10);
+        chip.classList.toggle('active', q === qty);
+      });
+      document.getElementById('totalPriceDisplay').textContent =
+        (selectedQty * PRE_PRICE).toLocaleString('ko-KR') + '원';
+    }
+
+    function setClosedState() {
+      const cta = document.getElementById('ticketCtaBtn');
+      const bookingSection = document.getElementById('booking');
+      const topStatus = document.getElementById('topStatus');
+
+      cta.textContent = '사전예매 마감';
+      cta.classList.add('closed');
+      cta.removeAttribute('href');
+      topStatus.textContent = 'CLOSED';
+      bookingSection.style.display = 'none';
+    }
+
+    function applyStatus(status) {
+      if (!status || status.success === false) return;
+
+      currentRemaining = typeof status.remainingCount === 'number' ? status.remainingCount : 100;
+      PRE_PRICE = status.prePrice || 5000;
+
+      if (status.isDeadlinePassed || Date.now() > DEADLINE_MS || status.isSoldOut || currentRemaining <= 0) {
+        setClosedState();
+        return;
+      }
+
+      document.querySelectorAll('.qty-chip').forEach(function (chip) {
+        const q = parseInt(chip.getAttribute('data-qty'), 10);
+        chip.disabled = q > currentRemaining;
+      });
+
+      if (selectedQty > currentRemaining) {
+        selectQty(Math.min(currentRemaining, 1));
+      }
+    }
+
+    async function loadStatus() {
+      if (Date.now() > DEADLINE_MS) {
+        setClosedState();
+        return;
+      }
+      if (!SCRIPT_URL || SCRIPT_URL.indexOf('https://script.google.com/') !== 0) {
+        return;
+      }
+      try {
+        const sep = SCRIPT_URL.indexOf('?') === -1 ? '?' : '&';
+        const res = await fetch(SCRIPT_URL + sep + 't=' + Date.now(), {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const data = await res.json();
+        applyStatus(data);
+      } catch (err) {
+        console.warn('예매 상태 조회 실패 (/exec 주소 및 모든 사용자 권한 확인 필요):', err);
+      }
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      if (!msg) {
+        box.style.display = 'none';
+        box.textContent = '';
+        return;
+      }
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      showError('');
+
+      if (Date.now() > DEADLINE_MS) {
+        setClosedState();
+        return;
+      }
+
+      if (!SCRIPT_URL || SCRIPT_URL.indexOf('https://script.google.com/') !== 0) {
+        showError('SCRIPT_URL에 구글 앱스 스크립트 배포 주소(/exec)를 먼저 입력해 주세요.');
+        return;
+      }
+
+      const name = document.getElementById('userName').value.trim();
+      const phone = document.getElementById('userPhone').value.trim();
+      const digits = phone.replace(/[^0-9]/g, '');
+
+      if (name.length < 2) {
+        showError('이름을 2글자 이상 입력해 주세요.');
+        return;
+      }
+      if (!/^01[016789]\d{7,8}$/.test(digits)) {
+        showError('올바른 휴대폰 번호를 입력해 주세요.');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = '처리 중...';
+
+      try {
+        // text/plain 헤더를 사용하여 브라우저의 OPTIONS 사전 요청(CORS 에러)을 방지합니다.
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({
+            name: name,
+            phone: phone,
+            count: selectedQty
+          })
+        });
+
+        const res = await response.json();
+        btn.disabled = false;
+        btn.textContent = '예매하기';
+
+        if (!res || !res.success) {
+          showError((res && res.message) ? res.message : '예매 처리에 실패했습니다.');
+          loadStatus();
+          return;
+        }
+
+        document.getElementById('resCode').textContent = res.reservationId;
+        document.getElementById('resName').textContent = res.name;
+        document.getElementById('resPhone').textContent = res.phone;
+        document.getElementById('resCount').textContent = res.count + '매';
+        document.getElementById('resAmount').textContent = res.totalAmount.toLocaleString('ko-KR') + '원';
+
+        document.getElementById('formView').style.display = 'none';
+        document.getElementById('completeView').style.display = 'block';
+
+        if (res.remainingCount <= 0) {
+          const cta = document.getElementById('ticketCtaBtn');
+          cta.textContent = '사전예매 마감';
+          cta.classList.add('closed');
+          document.getElementById('topStatus').textContent = 'CLOSED';
+        }
+
+        document.getElementById('booking').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '예매하기';
+        showError('서버 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        console.error('제출 오류:', err);
+      }
+    }
+
+    function copyText(text, toastMessage) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(function () { showToast(toastMessage); })
+          .catch(function () { fallbackCopy(text, toastMessage); });
+      } else {
+        fallbackCopy(text, toastMessage);
+      }
+    }
+
+    function fallbackCopy(text, toastMessage) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(toastMessage);
+      } catch (e) {
+        alert('복사할 내용: ' + text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove('show');
+      }, 2000);
+    }
+
+    window.addEventListener('DOMContentLoaded', loadStatus);
+  </script>
+</body>
+</html>
